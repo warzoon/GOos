@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Kernel (QEMU + GDB)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/kernel.bin",
+      "cwd": "${workspaceFolder}",
+      "miDebuggerServerAddress": "localhost:1234",
+      "miDebuggerPath": "i686-elf-gdb",
+      "setupCommands": [
+        {
+          "text": "target remote localhost:1234",
+          "description": "connect to QEMU"
+        },
+        {
+          "text": "symbol-file kernel.bin",
+          "description": "load symbols"
+        }
+      ],
+      "preLaunchTask": "Create Disk Image",
+      "serverStarted": "Listening on port 1234",
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "logging": {
+        "engineLogging": true
+      }
+    },
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "cppdbg",
+      "request": "launch",
+      "args": [],
+      "stopAtEntry": false,
+      "externalConsole": true,
+      "cwd": ".",
+      "program": "build/Debug/outDebug",
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
+    }
+  ]
+}

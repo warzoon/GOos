@@ -1,0 +1,70 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build Bootloader",
+            "type": "shell",
+            "command": "nasm",
+            "args": ["-f", "bin", "boot.nasm", "-o", "boot.bin"],
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Compile Kernel Objects",
+            "type": "shell",
+            "dependsOn": [
+                "Compile nasm objects",
+                "Compile C++ objects"
+            ],
+            "group": "build"
+        },
+        {
+            "label": "Compile nasm objects",
+            "type": "shell",
+            "command": "nasm",
+            "args": ["-f", "elf32", "entry.nasm", "-o", "entry.o"],
+            "problemMatcher": []
+        },
+        // ... (اختصرت المهام الكثيرة؛ أضف واحدة لكل ملف .asm أو .cpp)
+        {
+            "label": "Link Kernel",
+            "type": "shell",
+            "command": "i686-elf-ld",
+            "args": [
+                "-T", "linker.ld",
+                "-o", "kernel.bin",
+                "entry.o", "kernel.o", "multitask.o", "memory.o", "gdt.o", "idt.o",
+                "pit.o", "keyboard.o", "fat12.o", "shell.o", "ui.o", "fileman.o",
+                "editor.o", "basic.o", "sysinfo.o", "taskman.o", "netutils.o",
+                "sound.o", "acpi.o", "tasks.o", "isr.o", "gdt_helper.o",
+                "idt_helper.o", "io.o"
+            ],
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Create Disk Image",
+            "type": "shell",
+            "dependsOn": ["Build Bootloader", "Link Kernel"],
+            "command": "cmd",
+            "args": [
+                "/c",
+                "dd if=/dev/zero of=disk.img bs=1024 count=1440 && dd if=boot.bin of=disk.img conv=notrunc && dd if=kernel.bin of=disk.img bs=512 seek=1 conv=notrunc && dd if=ramdisk.img of=disk.img bs=512 seek=65 conv=notrunc"
+            ],
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Build All (Run in QEMU)",
+            "type": "shell",
+            "dependsOn": ["Create Disk Image"],
+            "command": "qemu-system-i386",
+            "args": [
+                "-drive", "file=disk.img,format=raw",
+                "-m", "32M"
+            ],
+            "group": "build",
+            "problemMatcher": []
+        }
+    ]
+}
